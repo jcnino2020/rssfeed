@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSS: Vox News Feed</title>
+    <style>
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f4f4;
+            color: #333333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            text-align: center;
+            background-color: #fff200;
+            color: black;
+            padding: 15px 0;
+            margin-bottom: 30px;
+        }
+
+        h1, h3 {
+            margin: 0;
+        }
+
+        #feed-container {
+            max-width: 800px;
+            margin: 20px auto; 
+            padding: 10px;
+        }
+
+        .article {
+            background-color: white;
+            border: 1px solid #cccccc;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .article h2 {
+            margin-top: 0;
+            font-size: 24px;
+        }
+
+        .article a {
+            text-decoration: none;
+            color: #00008b; 
+        }
+
+        .article a:hover {
+            text-decoration: underline;
+        }
+
+        .article-content {
+            margin-top: 15px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .article-content img {
+            max-width: 100%; 
+            height: auto;    
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Vox News Feed</h1>
+        <h3>By Jan Carlo G. Ni単onuevo | BSIT 3-B</h3>
+    </div>
+
+    <main id="feed-container">
+        <p>Loading news...</p>
+    </main>
+
+    <!-- Script goes at the bottom so the page loads first -->
+<!-- Script goes at the bottom so the page loads first -->
+    <script>
+
+        var feedContainer = document.getElementById('feed-container');
+        var rssUrl = 'https://corsproxy.io/?' + encodeURIComponent('https://www.vox.com/rss/index.xml');
+
+        fetch(rssUrl)
+            .then(function(response) {
+                return response.text(); 
+            })
+            .then(function(xmlString) {
+
+                var parser = new DOMParser();
+                var xmlDoc = parser.parseFromString(xmlString, "application/xml");
+                var items = xmlDoc.querySelectorAll("entry");
+                var htmlString = '';
+
+                items.forEach(function(item) {
+                    var title = item.querySelector("title").textContent;
+                    var link = item.querySelector("link").getAttribute('href');
+                    var content = item.querySelector("content").textContent;
+
+                    htmlString += '<div class="article">';
+                    // This line fixes the TITLE link
+                    htmlString += '<h2><a href="' + link + '" target="_blank" rel="noopener noreferrer">' + title + '</a></h2>';
+                    // This line adds the content as-is
+                    htmlString += '<div class="article-content">' + content + '</div>';
+                    htmlString += '</div>';
+                });
+
+                if (htmlString !== '') {
+                    // Put all the generated HTML onto the page
+                    feedContainer.innerHTML = htmlString;
+
+                    // --- NEW CODE TO FIX LINKS INSIDE THE CONTENT ---
+                    
+                    // 1. Find all anchor tags that are inside an "article-content" div
+                    var contentLinks = feedContainer.querySelectorAll('.article-content a');
+
+                    // 2. Loop through each link that was found
+                    contentLinks.forEach(function(link) {
+                        // 3. Add the necessary attributes to open in a new, secure tab
+                        link.setAttribute('target', '_blank');
+                        link.setAttribute('rel', 'noopener noreferrer');
+                    });
+                    // --- END OF NEW CODE ---
+
+                } else {
+                    feedContainer.innerHTML = '<p>Could not find any articles in the feed.</p>';
+                }
+
+            })
+            .catch(function(error) {
+                console.log('Error fetching the feed:', error);
+                feedContainer.innerHTML = '<p class="error">Sorry, something went wrong and we couldn\'t load the news feed. Please try again later.</p>';
+            });
+    </script>
+
+</body>
+</html>
